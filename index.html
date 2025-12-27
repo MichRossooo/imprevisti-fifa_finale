@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generatore Imprevisti FIFA</title>
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg,#0f172a,#1e293b);
+    color: #f8fafc;
+    margin: 0;
+    padding: 0;
+}
+.container {
+    max-width: 950px;
+    margin: 20px auto;
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+}
+h1 { font-size: 2rem; margin-bottom: 10px; text-align:center; text-shadow: 2px 2px 5px #00000050;}
+p { margin-bottom: 20px; font-size: 1rem; color: #cbd5e1; text-align:center;}
+.input-group { margin-bottom: 15px; text-align:center; }
+label { font-weight: bold; margin-right: 10px;}
+input[type=number] { padding: 6px 10px; border-radius: 8px; border: none; width: 70px; text-align: center; font-weight: bold; }
+select { padding:6px 10px; border-radius:8px; border:none; font-weight:bold; }
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+    gap: 15px;
+    margin: 15px 0;
+}
+button {
+    padding: 14px;
+    font-size: 16px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    background: #3b82f6;
+    color: #f8fafc;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+button:hover {
+    background: #2563eb;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+}
+
+#result { margin-top: 20px; padding: 25px; border-radius: 15px; font-size: 1.2rem; min-height: 80px; transition: all 0.4s ease; box-shadow: inset 0 0 15px rgba(0,0,0,0.5);}
+#description { margin-top: 15px; background: #334155; padding: 18px; border-radius: 12px; font-size: 1rem; color: #f1f5f9; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); min-height: 70px; }
+
+.light { background:#065f46; border:2px solid #10b981; }
+.medium { background:#78350f; border:2px solid #f59e0b; }
+.heavy { background:#7f1d1d; border:2px solid #ef4444; }
+
+.badge { display:inline-block; padding:4px 8px; border-radius:6px; font-size:0.85rem; font-weight:bold; margin-left:10px; }
+.light .badge { background:#10b981; color:#f1f5f9; }
+.medium .badge { background:#f59e0b; color:#1e293b; }
+.heavy .badge { background:#ef4444; color:#f1f5f9; }
+
+#history { margin-top: 25px; background:#1e293b; padding:15px; border-radius:12px; max-height: 300px; overflow-y:auto; box-shadow: inset 0 0 10px rgba(0,0,0,0.5);}
+.history-item { font-size: 14px; border-bottom: 1px solid #334155; padding: 8px 0; }
+.history-item:last-child { border-bottom:none; }
+.history-desc { font-size: 12px; color: #94a3b8; margin-top:3px; }
+
+.clear-btn { margin-top: 10px; background:#dc2626; padding:12px 20px; font-weight:bold; display:block; width:100%; max-width:200px; margin-left:auto; margin-right:auto;}
+.clear-btn:hover { background:#b91c1c; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.4); }
+
+#regole { margin-top:20px; background:#334155; padding:15px; border-radius:12px; color:#f1f5f9; font-size:0.95rem; line-height:1.5;}
+
+@media(max-width:600px){
+    #result { font-size: 1rem; padding: 18px;}
+    #description { font-size: 0.95rem; padding: 15px;}
+    button { font-size: 14px; padding: 12px;}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>🎲 Generatore Imprevisti FIFA</h1>
+<p>Eventi casuali dinamici con contesto realistico</p>
+
+<div class="input-group">
+    <label for="etaMedia">Età media squadra:</label>
+    <input type="number" id="etaMedia" min="14" max="40" value="25">
+</div>
+
+<div class="buttons">
+    <button onclick="estrai('prepartita')">⚽ Pre-Partita</button>
+    <button onclick="estrai('mercato')">💼 Mercato</button>
+    <button onclick="estrai('ingaggi')">💸 Ingaggi</button>
+    <button onclick="estrai('offerte')">📩 Offerte</button>
+</div>
+
+<div id="result">Clicca un pulsante per estrarre un imprevisto</div>
+<div id="description">Qui apparirà la descrizione dettagliata dell'imprevisto estratto.</div>
+
+<h3>📜 Storico Estrazioni</h3>
+<div id="history"></div>
+<button class="clear-btn" onclick="clearHistory()">🗑️ Elimina storico</button>
+
+<h3>📘 Regole per l'estrazione</h3>
+<div id="regole">
+    <ul>
+        <li><b>Pre-Partita:</b> Gli imprevisti devono essere estratti <u>prima di ogni partita giocata</u>. Ogni estrazione genera <b>1 imprevisto</b>.</li>
+        <li><b>Mercato:</b> Gli imprevisti devono essere estratti <u>all’inizio di ogni sessione di mercato</u> (estivo o gennaio). Ogni estrazione genera <b>2 imprevisti</b>.</li>
+        <li><b>Ingaggi/Rinnovi:</b> Gli imprevisti devono essere estratti <u>prima di iniziare i rinnovi contrattuali</u>. Ogni estrazione genera <b>1-2 imprevisti</b> a discrezione del manager.</li>
+        <li><b>Offerte di mercato:</b> Gli imprevisti devono essere estratti <u>prima di valutare le offerte ricevute</u>. Ogni estrazione genera <b>1 imprevisto</b> e <b>va applicata solo ai giocatori con overall superiore alla media della squadra</b>.</li>
+    </ul>
+</div>
+
+</div>
+
+<script>
+// IMPREVISTI con 10 esempi per gravità
+const imprevisti = {
+    prepartita: {
+        light:[
+            {name:"Mentalità equilibrata obbligatoria", desc:"Tutti i giocatori devono mantenere la loro posizione e non forzare azioni rischiose."},
+            {name:"Riscaldamento prolungato", desc:"I giocatori devono fare un extra riscaldamento prima della partita."},
+            {name:"Cambio capitano", desc:"Il capitano non può giocare, nuovo leader nominato."},
+            {name:"Avviso allenatore", desc:"L'allenatore riceve un richiamo dalla dirigenza."},
+            {name:"Giocatore stanco", desc:"Uno dei titolari è leggermente affaticato e parte dalla panchina."},
+            {name:"Allenamento tattico", desc:"Obbligo di applicare un nuovo schema tattico."},
+            {name:"Giocatore motivato", desc:"Un giovane esordisce per motivazione extra."},
+            {name:"Formazione casuale", desc:"Devi cambiare l'ordine dei centrocampisti."},
+            {name:"Sostituzione strategica", desc:"Una sostituzione obbligatoria entro il 30' minuto."},
+            {name:"Squadra concentrata", desc:"Tutti i giocatori devono seguire strettamente le indicazioni tattiche."}
+        ],
+        medium:[
+            {name:"Due giocatori fuori ruolo", desc:"Due giocatori non possono giocare nella loro posizione naturale, causando confusione tattica."},
+            {name:"Campo bagnato", desc:"Il terreno difficile aumenta il rischio di errori."},
+            {name:"Squalifica last-minute", desc:"Un titolare viene squalificato all’ultimo minuto."},
+            {name:"Avversario forte", desc:"La squadra affronta un avversario superiore, riduci aggressività."},
+            {name:"Cambio modulo obbligatorio", desc:"Modifica il modulo in corso d'opera."},
+            {name:"Arbitro severo", desc:"Rischio cartellini più alto."},
+            {name:"Giocatore nervoso", desc:"Un giocatore chiave rischia espulsione."},
+            {name:"Infortunio lieve", desc:"Un titolare rischia di non finire la partita."},
+            {name:"Pressione tifosi", desc:"La squadra deve giocare sotto pressione psicologica elevata."},
+            {name:"Linea difensiva instabile", desc:"Difensori fuori posizione aumentano il rischio di gol subiti."}
+        ],
+        heavy:[
+            {name:"Linea altissima tutta la partita", desc:"L'intera squadra deve mantenere una linea difensiva altissima, aumentando il rischio di contropiedi."},
+            {name:"Giocatori squalificati", desc:"Tre giocatori chiave sono assenti per squalifica."},
+            {name:"Formazione obbligata", desc:"Devi schierare una formazione non ottimale."},
+            {name:"Infortunio grave", desc:"Un titolare si infortuna durante il riscaldamento."},
+            {name:"Avversario imbattibile", desc:"L’avversario è in forma perfetta, riduci morale."},
+            {name:"Giocatori litigiosi", desc:"Conflitto interno in campo, morale crolla."},
+            {name:"Partita in trasferta difficile", desc:"Condizioni estreme: temperatura, tifosi avversari, viaggi."},
+            {name:"Squalifica allenatore", desc:"L’allenatore non può dirigere la partita."},
+            {name:"Pressione mediatica estrema", desc:"Media e social criticano pesantemente."},
+            {name:"Turnover forzato", desc:"Obbligo di cambiare 4 titolari per problemi logistici."}
+        ]
+    },
+    mercato: {
+        light:[
+            {name:"Vietati over 26", desc:"Non puoi acquistare giocatori sopra i 26 anni durante questo turno di mercato."},
+            {name:"Solo giovani", desc:"Obbligo di acquistare solo under 23."},
+            {name:"Budget limitato", desc:"Puoi spendere solo il 50% del budget previsto."},
+            {name:"Nessuna clausola speciale", desc:"Tutti i contratti devono essere semplici."},
+            {name:"Acquisto solo nazionali", desc:"Acquista solo giocatori della stessa nazionalità del club."},
+            {name:"Rivalità forte", desc:"Non puoi acquistare giocatori da squadre rivali."},
+            {name:"Scambio obbligatorio", desc:"Devi fare almeno uno scambio con un altro club."},
+            {name:"Solo prestiti brevi", desc:"I prestiti devono durare massimo 6 mesi."},
+            {name:"Valutazione minima", desc:"Puoi acquistare solo giocatori con rating minimo 65."},
+            {name:"Squadra giovane", desc:"Devi aggiungere almeno un giovane alla rosa."}
+        ],
+        medium:[
+            {name:"Solo prestiti", desc:"Puoi acquistare solo giocatori in prestito, niente trasferimenti definitivi."},
+            {name:"Massimo 1 acquisto", desc:"Puoi acquistare solo un giocatore in questo turno di mercato."},
+            {name:"Nessun acquisto estero", desc:"Acquisti solo giocatori nazionali."},
+            {name:"Rinuncia a bonus", desc:"Non puoi inserire bonus nei contratti."},
+            {name:"Vendita obbligatoria", desc:"Devi vendere almeno un giocatore."},
+            {name:"Acquisto ritardato", desc:"L’acquisto sarà effettivo solo il turno successivo."},
+            {name:"Clausola rescissione vietata", desc:"Non puoi aggiungere clausole rescissorie."},
+            {name:"Squadra media", desc:"Puoi acquistare solo giocatori con rating medio."},
+            {name:"Obbligo bilanciamento", desc:"Devi acquistare un difensore e un centrocampista."},
+            {name:"Prestiti obbligatori", desc:"Almeno un acquisto deve essere in prestito."}
+        ],
+        heavy:[
+            {name:"Mercato bloccato", desc:"Non puoi acquistare né vendere giocatori in questo turno di mercato."},
+            {name:"Rinuncia a tutte le trattative", desc:"Tutte le trattative in corso falliscono."},
+            {name:"Sanzione economica", desc:"Una multa riduce il budget disponibile del 50%."},
+            {name:"Giocatori indisponibili", desc:"Alcuni giocatori scelti non sono acquistabili."},
+            {name:"Ritiro forzato", desc:"Devi ritirare un giocatore dal mercato."},
+            {name:"Contratti invalidi", desc:"Nessun contratto firmato sarà valido."},
+            {name:"Blocco trasferimenti esteri", desc:"Non puoi acquistare giocatori da club esteri."},
+            {name:"Obbligo cessione titolare", desc:"Devi vendere un titolare per continuare il mercato."},
+            {name:"Problema legale", desc:"Blocco temporaneo del mercato per problemi burocratici."},
+            {name:"Restrizione drastica", desc:"Budget ridotto al 10% del normale e acquisti limitati."}
+        ]
+    },
+    ingaggi: {
+        light:[
+            {name:"Rinnovi max 3 anni", desc:"I contratti rinnovati possono avere durata massima di 3 anni."},
+            {name:"Bonus limitati", desc:"Non puoi aggiungere bonus nei rinnovi."},
+            {name:"Giovani favoriti", desc:"Devi rinnovare almeno un giovane."},
+            {name:"Riduzione stipendi", desc:"Rinnovi solo con riduzione stipendi."},
+            {name:"Rinnovo ritardato", desc:"Un rinnovo sarà confermato il turno successivo."},
+            {name:"Rinnovo parziale", desc:"Solo alcuni giocatori ricevono rinnovo."},
+            {name:"Obbligo centrocampisti", desc:"Devi rinnovare almeno un centrocampista."},
+            {name:"Rinnovo automatico", desc:"Un giocatore rinnova automaticamente senza negoziazione."},
+            {name:"Stipendio bloccato", desc:"Non puoi aumentare lo stipendio attuale."},
+            {name:"Durata minima", desc:"Rinnovi solo con durata minima 1 anno."}
+        ],
+        medium:[
+            {name:"Un rinnovo rifiutato", desc:"Uno dei rinnovi proposti viene rifiutato dal giocatore."},
+            {name:"Rinnovi limitati", desc:"Puoi rinnovare al massimo 3 contratti."},
+            {name:"Clausole vietate", desc:"Non puoi inserire clausole speciali."},
+            {name:"Solo under 25", desc:"Puoi rinnovare solo i giocatori under 25."},
+            {name:"Riduzione morale", desc:"Rinnovi difficili riducono morale squadra."},
+            {name:"Stipendi uguali", desc:"Tutti i rinnovi devono avere stesso stipendio base."},
+            {name:"Rinnovo ritardato", desc:"Uno dei rinnovi avverrà il turno successivo."},
+            {name:"Limite rinnovi titolari", desc:"Solo 1 titolare può rinnovare."},
+            {name:"Contratto ridotto", desc:"Durata e stipendio ridotti rispetto al previsto."},
+            {name:"Rinnovo condizionato", desc:"Il rinnovo dipende da prestazioni future."}
+        ],
+        heavy:[
+            {name:"Blocco rinnovi", desc:"Non puoi rinnovare nessun contratto durante questo turno."},
+            {name:"Rifiuto collettivo", desc:"Più giocatori rifiutano il rinnovo."},
+            {name:"Sanzione economica", desc:"Rinnovi comportano spese extra obbligatorie."},
+            {name:"Obbligo cessione", desc:"Rinnovo bloccato se non cedi almeno un giocatore."},
+            {name:"Durata minima ridotta", desc:"Tutti i rinnovi devono durare massimo 1 anno."},
+            {name:"Infortunio rinnovi", desc:"Rinnovi sospesi per giocatori infortunati."},
+            {name:"Rinnovo rinviato", desc:"Tutti i rinnovi slittano al prossimo turno."},
+            {name:"Limitazione stipendi", desc:"Non puoi superare una certa cifra di stipendio."},
+            {name:"Rinnovi obbligatori", desc:"Alcuni rinnovi devono essere forzati."},
+            {name:"Conflitto dirigenza", desc:"Dirigenza blocca tutti i rinnovi per problemi interni."}
+        ]
+    },
+    offerte: {
+        light:[
+            {name:"Risposta ritardata", desc:"Il giocatore riceve offerte ma la risposta arriva in ritardo, rallentando il mercato."},
+            {name:"Offerta minima", desc:"Il giocatore riceve solo offerte basse."},
+            {name:"Concorrenza bassa", desc:"Pochi club mostrano interesse."},
+            {name:"Offerta locale", desc:"Solo club della stessa nazione inviano offerte."},
+            {name:"Richiesta giocatore", desc:"Il giocatore richiede più tempo per valutare."},
+            {name:"Interesse nullo", desc:"Nessuna offerta concreta per il momento."},
+            {name:"Offerta unica", desc:"Ricevi solo un'offerta, limitata."},
+            {name:"Rifiuto tacito", desc:"Il giocatore non risponde immediatamente."},
+            {name:"Mercato calmo", desc:"Il mercato è lento, poche offerte."},
+            {name:"Proposta standard", desc:"Le offerte ricevute hanno condizioni standard senza vantaggi."}
+        ],
+        medium:[
+            {name:"Rifiuto = panchina", desc:"Se rifiuti un'offerta, il giocatore va in panchina obbligatoriamente."},
+            {name:"Offerta forzata", desc:"Devi valutare un'offerta non ideale."},
+            {name:"Concorrenza elevata", desc:"Molti club vogliono il giocatore, aumenta pressione."},
+            {name:"Media negativi", desc:"Le critiche aumentano la difficoltà nel trattare l'offerta."},
+            {name:"Proposta condizionata", desc:"Offerta valida solo se accetti altre condizioni."},
+            {name:"Giocatore indeciso", desc:"Il giocatore cambia idea frequentemente."},
+            {name:"Ritardo pagamento", desc:"Offerta ricevuta ma pagamento differito."},
+            {name:"Interferenza club", desc:"Altri club bloccano il trasferimento."},
+            {name:"Proposta ridotta", desc:"Valore offerta inferiore al previsto."},
+            {name:"Obbligo di panchina", desc:"Il giocatore va in panchina se rifiuta."}
+        ],
+        heavy:[
+            {name:"Accetta prima offerta", desc:"Devi accettare la prima offerta ricevuta, anche se non vantaggiosa."},
+            {name:"Ritiro offerta", desc:"Un’offerta vantaggiosa viene ritirata all’ultimo momento."},
+            {name:"Offerta massima", desc:"Il giocatore accetta l’offerta più alta immediatamente."},
+            {name:"Obbligo vendita", desc:"Devi vendere il giocatore immediatamente."},
+            {name:"Conflitto agenti", desc:"Gli agenti creano problemi e l’offerta è complicata."},
+            {name:"Blocco trasferimento", desc:"Problemi burocratici impediscono il trasferimento."},
+            {name:"Rifiuto collettivo", desc:"Il giocatore e l’agente rifiutano qualsiasi offerta."},
+            {name:"Pressione dirigenza", desc:"La dirigenza obbliga a una cessione rapida."},
+            {name:"Offerta estera obbligatoria", desc:"Devi vendere a un club estero anche se non voluto."},
+            {name:"Mercato caotico", desc:"Tutte le offerte subiscono ritardi e complicazioni."}
+        ]
+    }
+};
+
+// Eventi contestuali base
+const eventiContestoBase = [
+"🌍 Squadra molto internazionale: un nuovo acquisto deve partire dalla panchina per 2 partite",
+"🇮🇹 Squadra molto nazionale: obbligo di schierare un giocatore della stessa nazionalità del club",
+"🏟️ Club di alta reputazione: vietato pareggiare la prossima gara",
+"🏚️ Club di bassa reputazione: puoi acquistare solo under 23",
+"📣 Tifosi in protesta: un titolare va in panchina",
+"🧑‍💼 Dirigenza insoddisfatta: vendita obbligata a fine stagione",
+"📰 Media negativi: rinnovi più costosi o bloccati",
+"📰 Media positivi: puoi rinnovare un contratto extra"
+];
+
+// Storico
+let history = JSON.parse(localStorage.getItem("storico")) || [];
+function saveHistory(){ localStorage.setItem("storico",JSON.stringify(history)); renderHistory(); }
+function renderHistory(){
+    const box=document.getElementById("history");
+    box.innerHTML="";
+    history.forEach(h=>{
+        const div=document.createElement("div");
+        div.className="history-item";
+        div.innerHTML = `<b>${h.name}</b><div class="history-desc">${h.desc}</div>`;
+        box.appendChild(div);
+    });
+}
+function clearHistory(){ history=[]; saveHistory(); }
+
+// Estrazione
+function estrai(cat){
+    const numEventi = (cat==='mercato') ? 2 : 1; // 2 eventi per mercato
+    for(let i=0;i<numEventi;i++){
+        const roll=Math.floor(Math.random()*100)+1;
+        let livello="light", classe="light";
+        if(roll>60 && roll<=90){ livello="medium"; classe="medium"; }
+        if(roll>90){ livello="heavy"; classe="heavy"; }
+
+        const lista = imprevisti[cat][livello];
+        const scelto = lista[Math.floor(Math.random()*lista.length)];
+
+        const eta = parseInt(document.getElementById("etaMedia").value)||25;
+        let contestoExtra="";
+        if(eta<23){ contestoExtra="🎂 Squadra giovane: rischio inesperienza, turnover obbligatorio su un titolare";}
+        else if(eta>28){ contestoExtra="🧓 Squadra vecchia: calo fisico, sostituzioni obbligatorie";}
+        if(Math.random()<0.2){
+            contestoExtra += "<br>" + eventiContestoBase[Math.floor(Math.random()*eventiContestoBase.length)];
+        }
+
+        const resultBox=document.getElementById("result");
+        resultBox.className=classe;
+        resultBox.innerHTML=scelto.name + `<span class="badge">${livello.toUpperCase()}</span>`;
+
+        const descBox=document.getElementById("description");
+        descBox.innerHTML = scelto.desc + (contestoExtra ? "<br><br><b>Evento contestuale:</b><br>" + contestoExtra : "");
+
+        history.unshift({name: scelto.name, desc: scelto.desc + (contestoExtra ? " | " + contestoExtra.replace(/<[^>]*>?/gm,'') : "")});
+        if(history.length>20) history.pop();
+        saveHistory();
+    }
+}
+
+renderHistory();
+</script>
+
+</body>
+</html>
